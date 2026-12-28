@@ -10,6 +10,7 @@ Categories=Qt;KDE;System;TerminalEmulator;
 Keywords=terminal;console;command line;shell;prompt;konsole;
 Keywords[es]=terminal;consola;línea de comandos;shell;símbolo del sistema;konsole;
 StartupNotify=true
+X-KDE-Shortcuts=Ctrl+Alt+T
 X-TerminalArgExec=-e
 X-TerminalArgDir=--workdir
 Actions=NewWindow;
