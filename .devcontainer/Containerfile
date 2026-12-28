@@ -1,0 +1,21 @@
+# Development environment of merlonterminal.
+# The Fedora version must match that of the host: it is built here, but the
+# binary runs on the host against its own Qt/KF6 libraries.
+FROM registry.fedoraproject.org/fedora:45
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+        gcc-c++ cmake ninja-build extra-cmake-modules gettext git \
+        clang-tools-extra gdb desktop-file-utils rpm-build rpmlint \
+        qt6-qtbase-devel \
+        kf6-kcolorscheme-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kcrash-devel \
+        kf6-ki18n-devel kf6-kiconthemes-devel kf6-kparts-devel kf6-kwidgetsaddons-devel \
+        kf6-kwindowsystem-devel \
+    && dnf clean all
+
+# For the tests: the component of Konsole, icons and a font.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        konsole-part breeze-icon-theme cascadia-mono-fonts \
+    && dnf clean all
+
+WORKDIR /workspace
+CMD ["/bin/bash"]

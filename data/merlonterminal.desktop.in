@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+GenericName=Terminal
+Comment=Use the command line
+Comment[es]=Use la línea de comandos
+Exec=@KDE_INSTALL_FULL_BINDIR@/merlonterminal
+Icon=utilities-terminal
+Categories=Qt;KDE;System;TerminalEmulator;
+Keywords=terminal;console;command line;shell;prompt;konsole;
+Keywords[es]=terminal;consola;línea de comandos;shell;símbolo del sistema;konsole;
+StartupNotify=true
+X-TerminalArgExec=-e
+X-TerminalArgDir=--workdir
+Actions=NewWindow;
+
+[Desktop Action NewWindow]
+Name=New Window
+Name[es]=Nueva ventana
+Exec=@KDE_INSTALL_FULL_BINDIR@/merlonterminal
+Icon=window-new

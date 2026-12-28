@@ -1,0 +1,140 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: merlonterminal\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgctxt "@action:button"
+msgid "Close Tab"
+msgstr "Cerrar pestaña"
+
+msgctxt "@action:button"
+msgid "Close Tabs"
+msgstr "Cerrar pestañas"
+
+msgctxt "@action:button"
+msgid "Close Window"
+msgstr "Cerrar ventana"
+
+msgctxt "@action:button"
+msgid "More"
+msgstr "Más"
+
+msgctxt "@action:button"
+msgid "New Tab"
+msgstr "Nueva pestaña"
+
+msgctxt "@action:button window"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@action:button window"
+msgid "Maximize"
+msgstr "Maximizar"
+
+msgctxt "@action:button window"
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgctxt "@action:inmenu"
+msgid "Close Other Tabs"
+msgstr "Cerrar las demás pestañas"
+
+msgctxt "@action:inmenu"
+msgid "Close Pane"
+msgstr "Cerrar panel"
+
+msgctxt "@action:inmenu"
+msgid "Close Tab"
+msgstr "Cerrar pestaña"
+
+msgctxt "@action:inmenu"
+msgid "Duplicate Tab"
+msgstr "Duplicar pestaña"
+
+msgctxt "@action:inmenu"
+msgid "Find"
+msgstr "Buscar"
+
+msgctxt "@action:inmenu"
+msgid "Full Screen"
+msgstr "Pantalla completa"
+
+msgctxt "@action:inmenu"
+msgid "New Tab"
+msgstr "Nueva pestaña"
+
+msgctxt "@action:inmenu"
+msgid "New Window"
+msgstr "Nueva ventana"
+
+msgctxt "@action:inmenu"
+msgid "Settings"
+msgstr "Configuración"
+
+msgctxt "@action:inmenu"
+msgid "Split Down"
+msgstr "Dividir hacia abajo"
+
+msgctxt "@action:inmenu"
+msgid "Split Right"
+msgstr "Dividir a la derecha"
+
+msgctxt "@info"
+msgid "The terminal needs Konsole, which is not installed."
+msgstr "La terminal necesita Konsole, que no está instalado."
+
+msgctxt "@info"
+msgid "These programs are still running, and will be closed:"
+msgstr "Estos programas siguen en ejecución y se cerrarán:"
+
+msgctxt "@info %1 is a program"
+msgid "“%1” is still running, and will be closed."
+msgstr "«%1» sigue en ejecución y se cerrará."
+
+msgctxt "@info:shell"
+msgid "Folder to open it in"
+msgstr "Carpeta en la que abrirla"
+
+msgctxt "@info:shell"
+msgid "Profile of Konsole to use"
+msgstr "Perfil de Konsole que usar"
+
+msgctxt "@info:shell"
+msgid "Run a program instead of the shell; it takes everything that follows"
+msgstr "Ejecutar un programa en lugar del intérprete de comandos; toma todo lo que sigue"
+
+msgctxt "@info:shell"
+msgid "Save a picture of the window to a file and quit"
+msgstr "Guardar una imagen de la ventana en un archivo y salir"
+
+msgctxt "@title application name"
+msgid "Terminal"
+msgstr "Terminal"
+
+msgctxt "@title:menu"
+msgid "New Tab with Profile"
+msgstr "Nueva pestaña con perfil"
+
+msgctxt "@title:tab until the shell says its name"
+msgid "Terminal"
+msgstr "Terminal"
+
+msgctxt "@title:window"
+msgid "Close Other Tabs?"
+msgstr "¿Cerrar las demás pestañas?"
+
+msgctxt "@title:window"
+msgid "Close Pane?"
+msgstr "¿Cerrar panel?"
+
+msgctxt "@title:window"
+msgid "Close Tab?"
+msgstr "¿Cerrar pestaña?"
+
+msgctxt "@title:window"
+msgid "Close Window?"
+msgstr "¿Cerrar ventana?"
