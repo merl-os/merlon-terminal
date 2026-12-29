@@ -34,6 +34,20 @@ The interface is in English and Spanish.
 
 ## Install
 
+Download the `.flatpak` file of the [latest version](https://github.com/merl-os/merlon-terminal/releases/latest) and open it with
+your software store, or:
+
+```sh
+flatpak install --user ./merlon-terminal-*.flatpak
+flatpak run io.github.merl_os.Terminal
+```
+
+It works on any distribution with Flatpak, for x86_64, and brings Konsole and the colours of Merlon inside. Its shell is that of
+your computer, so it is not isolated from it. It has its own profiles, not those of the Konsole of your computer, and it does not
+update by itself.
+
+### From the source
+
 You need Podman, and Konsole on the system. It is built in a container without network access, and nothing is installed on
 the system.
 
@@ -50,7 +64,7 @@ merlonterminal -e htop                  # runs a program instead of the shell
 ```
 
 For a distribution, `scripts/dev.sh rpm` builds the package and `scripts/rpmtest.sh <folder>` checks it without installing
-anything on the system.
+anything on the system. `scripts/flatpak.sh` builds the Flatpak, which needs the network, and `scripts/flatpaktest.sh` checks it.
 
 ## Differences from Windows
 

@@ -1,0 +1,81 @@
+# Built with scripts/flatpak.sh. The shell is that of the host, and not one of the sandbox: that is what
+# org.freedesktop.Flatpak is for, and why this program can do whatever its user can.
+id: io.github.merl_os.Terminal
+runtime: org.kde.Platform
+runtime-version: '6.12'
+sdk: org.kde.Sdk
+command: merlonterminal
+rename-desktop-file: merlonterminal.desktop
+desktop-file-name-prefix: 'Merlon '
+# A single file cannot bring the translations apart.
+separate-locales: false
+finish-args:
+  - --device=dri
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --talk-name=org.freedesktop.Flatpak
+modules:
+  - name: konsole
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+      - -DWITH_LIBSSH=OFF
+    sources:
+      - type: archive
+        url: https://download.kde.org/stable/release-service/26.12.0/src/konsole-26.12.0.tar.xz
+        mirror-urls:
+          - https://download.kde.org/Attic/release-service/26.12.0/src/konsole-26.12.0.tar.xz
+        sha256: 91713d56582b28da2545a12498791a40e53ffa1387945e2f23ace7b99ec3e3aa
+      - type: patch
+        path: patches/konsole-shell-of-the-host.patch
+    # Only its component is used.
+    cleanup:
+      - /bin
+      - /share/applications
+      - /share/metainfo
+      - /share/icons
+      - /share/doc
+      - /share/kglobalaccel
+      - /share/kio
+      - /share/zsh
+      - /share/bash-completion
+
+  - name: merlonterminal
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+    post-install:
+      # Whoever installs it already has a terminal with that key.
+      - desktop-file-edit --set-icon=${FLATPAK_ID} --remove-key=X-KDE-Shortcuts ${FLATPAK_DEST}/share/applications/merlonterminal.desktop
+      - install -Dm644 flatpak/${FLATPAK_ID}.svg -t ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps
+      - install -Dm644 flatpak/${FLATPAK_ID}.metainfo.xml -t ${FLATPAK_DEST}/share/metainfo
+      - install -Dm644 flatpak/konsolerc -t ${FLATPAK_DEST}/etc/xdg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - build
+          - .git
+
+  # The colours and the font that MerlOS has.
+  - name: merlon-look
+    buildsystem: simple
+    build-commands:
+      - python3 theme/tools/konsole.py ${FLATPAK_DEST}/share/konsole
+      - install -Dm644 DroidSansMono.ttf -t ${FLATPAK_DEST}/share/fonts
+      - install -Dm644 NOTICE ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/DroidSansMono.txt
+    sources:
+      - type: git
+        url: https://github.com/merl-os/merlon-theme.git
+        commit: c77d8c591361534652c3b0879d101ef69a338436
+        dest: theme
+      - type: file
+        url: https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-4.4_r1/data/fonts/DroidSansMono.ttf
+        sha256: 12b552de765dc1265d64f9f5566649930dde4dba07da0251d9f92801e70a1047
+      - type: file
+        url: https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-4.4_r1/data/fonts/NOTICE
+        sha256: 38751245389e1e23f73e6f5384b5cbe7fa972cc4410c5adc9c04b082a0b9561a

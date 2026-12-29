@@ -1,0 +1,293 @@
+In Flatpak, know which process of the host is the shell
+
+The terminal belongs to the sandbox, which has a /dev/pts of its own, so its name means nothing to the ps of the host, or
+is that of a terminal of another program. Without the number of the shell, the title of a tab is empty, a new one does not
+open in the folder of the current one, and nothing is asked before closing with a program running. Here the shell says its
+number itself, and the rest is asked by that number.
+
+It also finds programs given without their path, and opens in folders that are not in the sandbox.
+
+diff --git a/src/ProcessInfo.cpp b/src/ProcessInfo.cpp
+index cf322ca..1497521 100644
+--- a/src/ProcessInfo.cpp
++++ b/src/ProcessInfo.cpp
+@@ -791,33 +791,29 @@ bool LinuxProcessInfo::_cGroupCreationFailed = false;
+ class FlatpakProcessInfo : public ProcessInfo
+ {
+ public:
+-    FlatpakProcessInfo(int pid, QByteArrayView tty)
++    explicit FlatpakProcessInfo(int pid)
+         : ProcessInfo(pid)
+     {
++        if (pid <= 0) {
++            return;
++        }
+         QProcess proc;
+         proc.setProgram(QStringLiteral("ps"));
+-        proc.setArguments({
+-            QStringLiteral("-o"),
+-            QStringLiteral("%U\t%p\t%c"),
+-            QStringLiteral("--tty"),
+-            QString::fromLatin1(tty.data()),
+-            QStringLiteral("--no-headers"),
+-        });
++        // Not every version of ps takes the "%U\t%p\t%c" that was here.
++        proc.setArguments({QStringLiteral("-o"), QStringLiteral("user=,comm="), QStringLiteral("-p"), QString::number(pid)});
+ 
+         KSandbox::startHostProcess(proc, QProcess::ReadOnly);
+ 
+         proc.waitForStarted();
+         proc.waitForFinished();
+ 
+-        const QString out = QString::fromUtf8(proc.readAllStandardOutput());
+-        for (QStringView line : QStringTokenizer(out, u'\n', Qt::SkipEmptyParts)) {
+-            using Container = QVarLengthArray<QStringView, 4>;
+-            const Container tokens = QStringTokenizer(line, u'\t', Qt::SkipEmptyParts).toContainer<Container>();
+-            if (tokens[1].toInt() == pid) {
+-                setUserName(tokens[0].trimmed().toString());
+-                setPid(tokens[1].trimmed().toInt());
+-                setName(tokens[2].trimmed().toString());
+-            }
++        // The name of a program can have spaces, and that of a user cannot.
++        const QString line = QString::fromUtf8(proc.readAllStandardOutput()).trimmed();
++        const auto space = line.indexOf(QLatin1Char(' '));
++        if (space > 0) {
++            setUserName(line.left(space));
++            setPid(pid);
++            setName(line.mid(space).trimmed());
+         }
+     }
+ 
+@@ -1399,7 +1395,7 @@ ProcessInfo *ProcessInfo::newInstance(int pid, int sessionPid, QByteArrayView tt
+         if (tty.isEmpty()) {
+             info = new NullProcessInfo(pid);
+         } else {
+-            info = new FlatpakProcessInfo(pid, tty);
++            info = new FlatpakProcessInfo(pid);
+         }
+     } else {
+         info = new LinuxProcessInfo(pid, sessionPid);
+diff --git a/src/Pty.cpp b/src/Pty.cpp
+index c046e06..129b2d0 100644
+--- a/src/Pty.cpp
++++ b/src/Pty.cpp
+@@ -10,7 +10,10 @@
+ #include "konsoledebug.h"
+ 
+ // Qt
++#include <QFile>
+ #include <QStringList>
++#include <QThread>
++#include <QUuid>
+ #include <qplatformdefs.h>
+ 
+ #ifndef Q_OS_WIN
+@@ -27,28 +30,28 @@
+ 
+ using Konsole::Pty;
+ 
+-static int getShellProcessId(QLatin1String tty)
+-{
+-    if (!KSandbox::isFlatpak()) {
+-        qFatal("Shouldn't be called in non flatpak world");
+-    }
+-    QProcess proc;
+-    proc.setProgram(QStringLiteral("ps"));
+-    proc.setArguments({QStringLiteral("-o"), QStringLiteral("pid"), QStringLiteral("-t"), QStringLiteral("%1").arg(tty), QStringLiteral("--no-headers")});
+-    KSandbox::startHostProcess(proc, QProcess::ReadOnly);
+-    if (proc.waitForStarted() && proc.waitForFinished()) {
+-        proc.setReadChannel(QProcess::StandardOutput);
+-        char buffer[256];
+-        int readCount = proc.readLine(buffer, sizeof(buffer));
+-        auto line = readCount > 0 ? QByteArrayView(buffer, readCount).trimmed() : QByteArrayView();
+-        bool ok;
+-        auto pid = line.toInt(&ok);
+-        if (ok) {
+-            return pid;
++// The number of the shell on the host. The terminal is one of the sandbox, which the host does not know by its name, so
++// it cannot be found by asking for the processes of that terminal: the shell itself leaves its number in this file, in
++// the folder that the sandbox and the host share.
++static int getShellProcessId(const QString &path)
++{
++    QFile file(path);
++    int pid = 0;
++    for (int attempt = 0; attempt < 200 && pid <= 0; ++attempt) {
++        if (file.open(QIODevice::ReadOnly)) {
++            const QByteArray line = file.readLine();
++            file.close();
++            pid = line.endsWith('\n') ? line.trimmed().toInt() : 0;
++        }
++        if (pid <= 0) {
++            QThread::msleep(10);
+         }
+     }
+-    qWarning("Unable to get shell process id");
+-    return 0;
++    file.remove();
++    if (pid <= 0) {
++        qWarning("Unable to get shell process id");
++    }
++    return pid;
+ }
+ 
+ Pty::Pty(QObject *aParent)
+@@ -298,7 +301,7 @@ int Pty::start(const QString &programName, const QStringList &programArguments,
+ 
+     if (waitForStarted()) {
+         if (KSandbox::isFlatpak()) {
+-            _shellProcessId = getShellProcessId(QLatin1String(pty()->ttyName()));
++            _shellProcessId = getShellProcessId(_shellProcessIdFile);
+         }
+         return 0;
+     } else {
+@@ -332,32 +335,15 @@ void Pty::closePty()
+ int Pty::foregroundProcessGroup() const
+ {
+     if (KSandbox::isFlatpak()) {
++        if (_shellProcessId <= 0) {
++            return 0;
++        }
+         QProcess proc;
+         proc.setProgram(QStringLiteral("ps"));
+-        proc.setArguments({QStringLiteral("-o"),
+-                           QStringLiteral("%p\t"),
+-                           QStringLiteral("-o"),
+-                           QStringLiteral("stat"),
+-                           QStringLiteral("--tty"),
+-                           QString::fromLatin1(pty()->ttyName()),
+-                           QStringLiteral("--no-headers")});
+-
++        proc.setArguments({QStringLiteral("-o"), QStringLiteral("tpgid="), QStringLiteral("-p"), QString::number(_shellProcessId)});
+         KSandbox::startHostProcess(proc, QProcess::ReadOnly);
+         if (proc.waitForStarted() && proc.waitForFinished()) {
+-            while (proc.canReadLine()) {
+-                char buffer[256];
+-                int readCount = proc.readLine(buffer, sizeof(buffer));
+-                auto line = readCount > 0 ? QByteArrayView(buffer, readCount) : QByteArrayView();
+-                int i = line.indexOf('\t');
+-                if (i == -1) {
+-                    return 0;
+-                }
+-                QByteArrayView pid = line.mid(0, i);
+-                QByteArrayView stat = line.mid(i + 1);
+-                if (stat.contains("+")) {
+-                    return pid.trimmed().toInt();
+-                }
+-            }
++            return qMax(0, proc.readAllStandardOutput().trimmed().toInt());
+         }
+         return 0;
+     }
+@@ -379,6 +365,15 @@ int Pty::foregroundProcessGroup() const
+     return 0;
+ }
+ 
++QStringList Pty::reportingShellProcessId(const QStringList &command)
++{
++    _shellProcessIdFile = qEnvironmentVariable("XDG_RUNTIME_DIR") + QStringLiteral("/app/") + qEnvironmentVariable("FLATPAK_ID")
++        + QStringLiteral("/shell-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
++    // exec keeps the number.
++    const QString script = QStringLiteral("{ echo $$ >\"$0\"; } 2>/dev/null; exec \"$@\"");
++    return QStringList{QStringLiteral("/bin/sh"), QStringLiteral("-c"), script, _shellProcessIdFile} + command;
++}
++
+ int Pty::shellProcessId() const
+ {
+     return KSandbox::isFlatpak() ? _shellProcessId : processId();
+diff --git a/src/Pty.h b/src/Pty.h
+index 147d989..323aef7 100644
+--- a/src/Pty.h
++++ b/src/Pty.h
+@@ -161,6 +161,12 @@ public:
+ 
+     int flatpakSpawnProcessId() const;
+ 
++    /**
++     * In Flatpak, returns the command that has to be run on the host so that shellProcessId() is known
++     * after start(). It runs @p command.
++     */
++    QStringList reportingShellProcessId(const QStringList &command);
++
+ #ifdef Q_OS_WIN
+ 
+     bool isRunning() const
+@@ -238,6 +244,7 @@ private:
+     bool _xon;
+     bool _utf8;
+     int _shellProcessId = 0;
++    QString _shellProcessIdFile;
+ #ifdef Q_OS_WIN
+     std::unique_ptr<IPtyProcess> m_proc;
+ #else
+diff --git a/src/session/Session.cpp b/src/session/Session.cpp
+index 288fe27..c184e9e 100644
+--- a/src/session/Session.cpp
++++ b/src/session/Session.cpp
+@@ -413,12 +413,12 @@ QString Session::checkProgram(const QString &program)
+ #ifndef Q_OS_WIN
+     if (KSandbox::isFlatpak()) {
+         QProcess proc;
+-        // run "test -x exec" on the host to see if the shell is executable
+-        proc.setProgram(QStringLiteral("test"));
+-        proc.setArguments(QStringList{QStringLiteral("-x"), exec});
++        // ask the host for the program: it may come without its path
++        proc.setProgram(QStringLiteral("/bin/sh"));
++        proc.setArguments(QStringList{QStringLiteral("-c"), QStringLiteral("command -v -- \"$0\""), exec});
+         KSandbox::startHostProcess(proc, QProcess::ReadOnly);
+         if (proc.waitForStarted() && proc.waitForFinished(-1)) {
+-            return proc.exitCode() == 0 ? exec : QString();
++            return proc.exitCode() == 0 ? QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed() : QString();
+         }
+         return {};
+     }
+@@ -464,7 +464,7 @@ QString Session::shellSessionId() const
+     return friendlyUuid;
+ }
+ 
+-static QStringList postProcessArgs(const QStringList &contextArgs, const QStringList &args)
++static QStringList postProcessArgs(Pty *process, const QStringList &contextArgs, const QStringList &args)
+ {
+ #ifndef Q_OS_WIN
+     if (!KSandbox::isFlatpak()) {
+@@ -479,8 +479,7 @@ static QStringList postProcessArgs(const QStringList &contextArgs, const QString
+     // ignores any variables set in the system environment so this
+     // never gets set.
+     arguments.push_back(QStringLiteral("--env=TERM=xterm-256color"));
+-    arguments.push_back(program);
+-    arguments << args;
++    arguments << process->reportingShellProcessId(QStringList{program} + args);
+     return arguments;
+ #else
+     qCritical() << "Should never get called on windows";
+@@ -628,8 +627,12 @@ void Session::run()
+     _shellProcess->setProgram(exec);
+     _shellProcess->setEnvironment(originalEnvironment + fullEnv);
+     const auto context = KSandbox::makeHostContext(*_shellProcess);
+-    arguments = postProcessArgs(context.arguments, arguments);
++    arguments = postProcessArgs(_shellProcess, context.arguments, arguments);
+     _shellProcess->setEnvironment(originalEnvironment);
++    if (KSandbox::isFlatpak()) {
++        // The folder is one of the host, and it may not be in the sandbox.
++        _shellProcess->setWorkingDirectory(QStringLiteral("/"));
++    }
+     const auto result = _shellProcess->start(context.program, arguments, fullEnv);
+ #else // Q_OS_WIN
+     const auto size = _emulation->imageSize();
+@@ -2260,6 +2263,17 @@ QString Session::validDirectory(const QString &dir) const
+         validDir = QDir::currentPath();
+     }
+ 
++#ifndef Q_OS_WIN
++    if (KSandbox::isFlatpak()) {
++        // The folder is one of the host, and most of those cannot be seen from the sandbox.
++        QProcess proc;
++        proc.setProgram(QStringLiteral("test"));
++        proc.setArguments(QStringList{QStringLiteral("-d"), validDir, QStringLiteral("-a"), QStringLiteral("-x"), validDir});
++        KSandbox::startHostProcess(proc);
++        return proc.waitForFinished() && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 ? validDir : QDir::homePath();
++    }
++#endif
++
+     const QFileInfo fi(validDir);
+     // If the directory does not exist, is not a directory, or is not accessible,
+     // use the home directory as a fallback.

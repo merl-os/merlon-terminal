@@ -10,6 +10,10 @@ title bar. The terminal itself is the component of Konsole (`konsolepart`). Read
     scripts/dev.sh run              # builds and opens it on the host
     scripts/dev.sh rpm && scripts/rpmtest.sh <folder>    # the package and its checks
     scripts/kinoite.sh                                   # installs it on the Kinoite image; this is what CI runs
+    scripts/flatpak.sh && scripts/flatpaktest.sh         # the Flatpak and its checks; needs the network
+
+A new version is published by a tag, `v` and the version of `CMakeLists.txt` (`.github/workflows/flatpak.yml`): add it before to
+`flatpak/*.metainfo.xml`.
 
 `merlonterminal --screenshot <file>` draws the window and quits. A single function of the tests: `windowtest panes`.
 
@@ -21,6 +25,7 @@ title bar. The terminal itself is the component of Konsole (`konsolepart`). Read
 - `src/titlebar`: the bar. `TabStyle` draws the tabs, and `Tabs` says how big they are.
 - `src/frame`: what KWin does for other windows, as this one draws its own title bar: shadow, corners and resizing.
 - `src/command`: what the command line asks to open.
+- `flatpak`: the package for other distributions, with Konsole inside and the look of `../merlon-theme`, at a fixed commit.
 
 ## Good to know
 
@@ -34,6 +39,8 @@ title bar. The terminal itself is the component of Konsole (`konsolepart`). Read
 - The component deletes itself when its shell ends. That is how a pane knows that it has to close.
 - A pane that changes place loses the keyboard, and with it stops being the current one of its page.
 - The terminals paint their corners: `Window::updateShape()` cuts them.
+- In Flatpak the shell is one of the host (`KSandbox`): its folders and the numbers of its processes are not those that the
+  program sees. `flatpak/patches` is what Konsole lacked for it; it is applied to the version of `flatpak/*.yml`.
 - KWin 6.8 needs a graphics card, also with `--virtual`. Without one, the window has only been seen under X11.
 
 ## Conventions

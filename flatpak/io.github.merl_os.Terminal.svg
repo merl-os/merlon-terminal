@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33414f"/>
+      <stop offset="1" stop-color="#18212b"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="4" y="9" width="56" height="46" rx="7"/></clipPath>
+  </defs>
+  <rect x="4" y="9" width="56" height="46" rx="7" fill="url(#screen)"/>
+  <g clip-path="url(#frame)">
+    <path d="M4 9h56v11H4Z" fill="#c9d3dd"/>
+    <path d="M9 20v-3a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v3Z" fill="#33414f"/>
+  </g>
+  <path d="m14 29 8 7-8 7" fill="none" stroke="#7fe3ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 44h15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

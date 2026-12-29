@@ -5,18 +5,39 @@
 #include <KLocalizedString>
 #include <KParts/ReadOnlyPart>
 #include <KPluginFactory>
+#include <KSandbox>
 #include <KSharedConfig>
 #include <QAction>
 #include <QDir>
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QProcess>
 #include <QStyleHints>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <kde_terminal_interface.h>
 
 using namespace Qt::StringLiterals;
+
+namespace
+{
+bool folderExists(const QString &folder)
+{
+    if (folder.isEmpty()) {
+        return false;
+    }
+    if (!KSandbox::isFlatpak()) {
+        return QDir(folder).exists();
+    }
+    // The shell is one of the host, and from the sandbox most of its folders cannot be seen.
+    QProcess test;
+    test.setProgram(u"test"_s);
+    test.setArguments({u"-d"_s, folder});
+    KSandbox::startHostProcess(test);
+    return test.waitForFinished() && test.exitStatus() == QProcess::NormalExit && test.exitCode() == 0;
+}
+}
 
 Pane::Pane(const Command &command, const QList<QAction *> &actions, QWidget *parent)
     : QWidget(parent)
@@ -25,7 +46,7 @@ Pane::Pane(const Command &command, const QList<QAction *> &actions, QWidget *par
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
-    const QString folder = QDir(command.folder).exists() && !command.folder.isEmpty() ? QDir(command.folder).absolutePath() : QDir::homePath();
+    const QString folder = folderExists(command.folder) ? QDir(command.folder).absolutePath() : QDir::homePath();
     // A program runs where we were when its session was made: startProgram() does not ask for a folder.
     const QString before = QDir::currentPath();
     QDir::setCurrent(folder);
@@ -66,8 +87,13 @@ Pane::Pane(const Command &command, const QList<QAction *> &actions, QWidget *par
     if (command.program.isEmpty()) {
         m_terminal->showShellInDir(folder);
     } else {
+        QStringList program = command.program;
+        if (KSandbox::isFlatpak()) {
+            // The folder where we are is one of the sandbox: it is the host that has to change to it.
+            program = QStringList{u"env"_s, u"-C"_s, folder} + program;
+        }
         // As in C, the arguments start with the name of the program.
-        m_terminal->startProgram(command.program.first(), command.program);
+        m_terminal->startProgram(program.first(), program);
     }
 }
 

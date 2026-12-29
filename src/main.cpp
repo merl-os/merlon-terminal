@@ -25,7 +25,8 @@ int main(int argc, char **argv)
 
     KAboutData about(u"merlonterminal"_s, i18nc("@title application name", "Terminal"), u"0.1.0"_s);
     about.setOrganizationDomain("plasmacenter");
-    about.setDesktopFileName(u"merlonterminal"_s);
+    // Flatpak gives the desktop file the name of the package.
+    about.setDesktopFileName(qEnvironmentVariable("FLATPAK_ID", u"merlonterminal"_s));
     about.setLicense(KAboutLicense::GPL_V3, KAboutLicense::OrLaterVersions);
     KAboutData::setApplicationData(about);
     KCrash::initialize();
