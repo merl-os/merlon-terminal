@@ -1,0 +1,76 @@
+name: Flatpak
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flatpak-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and test the Flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q flatpak flatpak-builder dbus-x11
+          # Ubuntu does not let the sandbox of Flatpak be made otherwise.
+          sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Build
+        run: dbus-run-session -- scripts/flatpak.sh
+
+      - name: Test
+        run: dbus-run-session -- scripts/flatpaktest.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flatpak
+          path: build/flatpak/*.flatpak
+          if-no-files-found: error
+
+  release:
+    name: Publish the version
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: flatpak
+          path: flatpak-file
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's/^project(merlonterminal VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          [[ "${TAG}" == "v${version}" ]] || { echo "The tag is ${TAG}, and the version ${version}" >&2; exit 1; }
+          cd flatpak-file
+          sha256sum -- *.flatpak > SHA256SUMS
+          gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --verify-tag --title "Merlon Terminal ${version}" \
+            --notes-file ../flatpak/release.md -- *.flatpak SHA256SUMS

@@ -60,6 +60,31 @@ public:
         painter->restore();
     }
 
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override
+    {
+        if (element != PE_IndicatorTabClose) {
+            QProxyStyle::drawPrimitive(element, option, painter, widget);
+            return;
+        }
+        // The same cross as that of the window: in some icon themes, that of a tab is red.
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        QColor ink = option->palette.color(QPalette::Active, QPalette::WindowText);
+        if (option->state & State_MouseOver) {
+            QColor fill = ink;
+            fill.setAlphaF(option->state & State_Sunken ? 0.035 : 0.06);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(fill);
+            painter->drawRoundedRect(option->rect, 4, 4);
+        }
+        QRectF cross(0, 0, s_glyph, s_glyph);
+        cross.moveCenter(QRectF(option->rect).center());
+        painter->setPen(QPen(ink, 1.1));
+        painter->drawLine(cross.topLeft(), cross.bottomRight());
+        painter->drawLine(cross.topRight(), cross.bottomLeft());
+        painter->restore();
+    }
+
     QRect subElementRect(SubElement element, const QStyleOption *option, const QWidget *widget) const override
     {
         if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option); tab && element == SE_TabBarTabRightButton) {
@@ -254,6 +279,17 @@ QSize Tabs::sizeHint() const
 QSize Tabs::minimumSizeHint() const
 {
     return {s_narrowestTab, s_tabHeight};
+}
+
+void Tabs::tabInserted(int index)
+{
+    QTabBar::tabInserted(index);
+    // A widget does not take the style of the one it is in.
+    for (const ButtonPosition side : {LeftSide, RightSide}) {
+        if (QWidget *button = tabButton(index, side)) {
+            button->setStyle(style());
+        }
+    }
 }
 
 void Tabs::mousePressEvent(QMouseEvent *event)

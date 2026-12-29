@@ -1,0 +1,5 @@
+# The colours of Merlon, light and dark, for whoever has not chosen others.
+[LightDarkTheme]
+SyncProfileWithSystemTheme=true
+LightThemeProfile=Merlon Light
+DarkThemeProfile=Merlon Dark

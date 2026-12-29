@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.merl_os.Terminal</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Merlon Terminal</name>
+  <summary>Terminal with its tabs in the title bar</summary>
+  <summary xml:lang="es">Terminal con las pestañas en la barra de título</summary>
+  <developer id="io.github.merl_os">
+    <name>MerlOS</name>
+  </developer>
+  <description>
+    <p>A terminal for KDE Plasma with its tabs in the title bar and panes side by side. The terminal itself is that of Konsole, with its profiles and settings.</p>
+    <p xml:lang="es">Una terminal para KDE Plasma con las pestañas en la barra de título y paneles uno al lado del otro. La terminal en sí es la de Konsole, con sus perfiles y ajustes.</p>
+    <ul>
+      <li>Sort, duplicate and close tabs with the mouse</li>
+      <li xml:lang="es">Ordene, duplique y cierre pestañas con el ratón</li>
+      <li>Split a tab into as many panes as you want</li>
+      <li xml:lang="es">Divida una pestaña en tantos paneles como quiera</li>
+      <li>Colours that follow light and dark mode</li>
+      <li xml:lang="es">Colores que siguen el modo claro y oscuro</li>
+      <li>It asks before closing if a program is still running</li>
+      <li xml:lang="es">Pregunta antes de cerrar si hay un programa en marcha</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.merl_os.Terminal.desktop</launchable>
+  <url type="homepage">https://github.com/merl-os/merlon-terminal</url>
+  <url type="bugtracker">https://github.com/merl-os/merlon-terminal/issues</url>
+  <url type="vcs-browser">https://github.com/merl-os/merlon-terminal</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Three tabs, light and dark</caption>
+      <caption xml:lang="es">Tres pestañas, en claro y en oscuro</caption>
+      <image>https://raw.githubusercontent.com/merl-os/merlon-terminal/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-29">
+      <description>
+        <p>First version.</p>
+        <p xml:lang="es">Primera versión.</p>
+      </description>
+    </release>
+  </releases>
+</component>
