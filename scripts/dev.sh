@@ -54,9 +54,10 @@ case "${cmd}" in
       fi
       echo "${prefix}/${file}"
     done
-    # The desktop file has the full path of the program, which was not known at build time.
+    # The desktop file has the full path of the program, which was not known at build time. Ctrl+Alt+T is left to the
+    # terminal of the system: with two programs asking for it, KDE gives it to both.
     desktop="${prefix}/share/applications/merlonterminal.desktop"
-    [[ "${cmd}" == uninstall ]] || sed -i "s,^Exec=[^ ]*,Exec=${prefix}/bin/merlonterminal," "${desktop}"
+    [[ "${cmd}" == uninstall ]] || sed -i -e "s,^Exec=[^ ]*,Exec=${prefix}/bin/merlonterminal," -e '/^X-KDE-Shortcuts=/d' "${desktop}"
     ;;
   rpm)
     # Builds separately, from a copy of the files, and runs the tests. The result is in build/rpm/RPMS.
