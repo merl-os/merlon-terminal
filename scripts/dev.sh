@@ -27,9 +27,7 @@ build() {
   in_container bash -c '
     set -e
     [[ -f build/build.ninja ]] || cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    ninja -C build
-    # sandbox.sh uses it on the host, which may not have it.
-    [[ -e build/tools/dbus-daemon ]] || install -D /usr/bin/dbus-daemon build/tools/dbus-daemon'
+    ninja -C build'
 }
 
 cmd="${1:-help}"
@@ -56,9 +54,10 @@ case "${cmd}" in
       fi
       echo "${prefix}/${file}"
     done
-    # The desktop file has the full path of the program, which was not known at build time.
+    # The desktop file has the full path of the program, which was not known at build time. Ctrl+Alt+T is left to the
+    # terminal of the system: with two programs asking for it, KDE gives it to both.
     desktop="${prefix}/share/applications/merlonterminal.desktop"
-    [[ "${cmd}" == uninstall ]] || sed -i "s,^Exec=[^ ]*,Exec=${prefix}/bin/merlonterminal," "${desktop}"
+    [[ "${cmd}" == uninstall ]] || sed -i -e "s,^Exec=[^ ]*,Exec=${prefix}/bin/merlonterminal," -e '/^X-KDE-Shortcuts=/d' "${desktop}"
     ;;
   rpm)
     # Builds separately, from a copy of the files, and runs the tests. The result is in build/rpm/RPMS.
