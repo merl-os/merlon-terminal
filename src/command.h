@@ -8,6 +8,7 @@ struct Command {
     QString folder;
     QStringList program; ///< the program and its arguments; empty for the shell
     QString profile;
+    QString colorScheme;
 
     /**
      * Takes “-e program arguments…” out of the arguments, as every terminal does: what comes after it

@@ -1,6 +1,7 @@
 # Everything but main(), so that the tests can use it too.
 add_library(merlonterminal_ui STATIC
     command.cpp
+    dockdrag.cpp
     frame.cpp
     page.cpp
     pane.cpp

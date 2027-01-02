@@ -19,10 +19,13 @@ A new version is published by a tag, `v` and the version of `CMakeLists.txt` (`.
 
 ## Structure
 
-- `src/pane`: one terminal. The only file that knows Konsole.
-- `src/page`: what is in a tab, a tree of `QSplitter` with panes in its leaves.
-- `src/window`: the tabs, the actions with their keys, and what is asked before closing.
-- `src/titlebar`: the bar. `TabStyle` draws the tabs, and `Tabs` says how big they are.
+- `src/pane`: one terminal, its colour-scheme switching, and the slim header bar shown when a tab is split. The only file that
+  knows Konsole.
+- `src/page`: what is in a tab, a tree of `QSplitter` with panes in its leaves, tab name/colour, and the split drop overlay.
+- `src/dockdrag`: coordinates in-process drag-and-drop of tabs and split panes across all open windows.
+- `src/window`: the tabs, multi-window transfers, menus, actions with their keys, and what is asked before closing.
+- `src/titlebar`: the bar. `TabStyle` draws the tabs (with custom colours and theme surface), `Tabs` handles sizing, inline
+  rename, and drag-and-drop.
 - `src/frame`: what KWin does for other windows, as this one draws its own title bar: shadow, corners and resizing.
 - `src/command`: what the command line asks to open.
 - `flatpak`: the package for other distributions, with Konsole inside and the look of `../merlon-theme`, at a fixed commit.

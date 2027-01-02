@@ -8,6 +8,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 msgctxt "@action:button"
+msgid "Close Pane"
+msgstr "Cerrar panel"
+
+msgctxt "@action:button"
 msgid "Close Tab"
 msgstr "Cerrar pestaña"
 
@@ -22,6 +26,14 @@ msgstr "Cerrar ventana"
 msgctxt "@action:button"
 msgid "More"
 msgstr "Más"
+
+msgctxt "@action:button"
+msgid "Move Pane to New Tab"
+msgstr "Mover panel a pestaña nueva"
+
+msgctxt "@action:button"
+msgid "Move Pane to New Window"
+msgstr "Mover panel a ventana nueva"
 
 msgctxt "@action:button"
 msgid "New Tab"
@@ -52,6 +64,10 @@ msgid "Close Tab"
 msgstr "Cerrar pestaña"
 
 msgctxt "@action:inmenu"
+msgid "Custom Color…"
+msgstr "Color personalizado…"
+
+msgctxt "@action:inmenu"
 msgid "Duplicate Tab"
 msgstr "Duplicar pestaña"
 
@@ -64,12 +80,32 @@ msgid "Full Screen"
 msgstr "Pantalla completa"
 
 msgctxt "@action:inmenu"
+msgid "Move Pane to New Tab"
+msgstr "Mover panel a pestaña nueva"
+
+msgctxt "@action:inmenu"
+msgid "Move Pane to New Window"
+msgstr "Mover panel a ventana nueva"
+
+msgctxt "@action:inmenu"
+msgid "Move to New Window"
+msgstr "Mover a ventana nueva"
+
+msgctxt "@action:inmenu"
 msgid "New Tab"
 msgstr "Nueva pestaña"
 
 msgctxt "@action:inmenu"
 msgid "New Window"
 msgstr "Nueva ventana"
+
+msgctxt "@action:inmenu"
+msgid "Rename Tab…"
+msgstr "Renombrar pestaña…"
+
+msgctxt "@action:inmenu"
+msgid "Reset Color"
+msgstr "Restablecer color"
 
 msgctxt "@action:inmenu"
 msgid "Settings"
@@ -80,8 +116,20 @@ msgid "Split Down"
 msgstr "Dividir hacia abajo"
 
 msgctxt "@action:inmenu"
+msgid "Split Left"
+msgstr "Dividir a la izquierda"
+
+msgctxt "@action:inmenu"
 msgid "Split Right"
 msgstr "Dividir a la derecha"
+
+msgctxt "@action:inmenu"
+msgid "Split Up"
+msgstr "Dividir hacia arriba"
+
+msgctxt "@action:inmenu"
+msgid "System Theme"
+msgstr "Tema del sistema"
 
 msgctxt "@info"
 msgid "The terminal needs Konsole, which is not installed."
@@ -111,6 +159,62 @@ msgctxt "@info:shell"
 msgid "Save a picture of the window to a file and quit"
 msgstr "Guardar una imagen de la ventana en un archivo y salir"
 
+msgctxt "@info:tooltip drop zone"
+msgid "Split Down"
+msgstr "Dividir hacia abajo"
+
+msgctxt "@info:tooltip drop zone"
+msgid "Split Left"
+msgstr "Dividir a la izquierda"
+
+msgctxt "@info:tooltip drop zone"
+msgid "Split Right"
+msgstr "Dividir a la derecha"
+
+msgctxt "@info:tooltip drop zone"
+msgid "Split Up"
+msgstr "Dividir hacia arriba"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Blue"
+msgstr "Azul"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Green"
+msgstr "Verde"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Indigo"
+msgstr "Índigo"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Orange"
+msgstr "Naranja"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Pink"
+msgstr "Rosa"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Purple"
+msgstr "Morado"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Red"
+msgstr "Rojo"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Slate"
+msgstr "Pizarra"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Teal"
+msgstr "Verde azulado"
+
+msgctxt "@item:inmenu tab colour"
+msgid "Yellow"
+msgstr "Amarillo"
+
 msgctxt "@title application name"
 msgid "Terminal"
 msgstr "Terminal"
@@ -118,6 +222,18 @@ msgstr "Terminal"
 msgctxt "@title:menu"
 msgid "New Tab with Profile"
 msgstr "Nueva pestaña con perfil"
+
+msgctxt "@title:menu"
+msgid "Split into Tab"
+msgstr "Dividir en pestaña"
+
+msgctxt "@title:menu"
+msgid "Tab Color"
+msgstr "Color de pestaña"
+
+msgctxt "@title:menu"
+msgid "Theme"
+msgstr "Tema"
 
 msgctxt "@title:tab until the shell says its name"
 msgid "Terminal"
@@ -138,3 +254,7 @@ msgstr "¿Cerrar pestaña?"
 msgctxt "@title:window"
 msgid "Close Window?"
 msgstr "¿Cerrar ventana?"
+
+msgctxt "@title:window"
+msgid "Tab Color"
+msgstr "Color de pestaña"

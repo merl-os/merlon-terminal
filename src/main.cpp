@@ -46,11 +46,12 @@ int main(int argc, char **argv)
     command.folder = parser.value(u"workdir"_s);
     command.profile = parser.value(u"profile"_s);
 
-    Window window(command);
-    window.show();
+    auto *window = new Window(command);
+    window->setAttribute(Qt::WA_DeleteOnClose);
+    window->show();
     if (parser.isSet(u"screenshot"_s)) {
-        QTimer::singleShot(2000, &app, [&] {
-            QCoreApplication::exit(window.grab().save(parser.value(u"screenshot"_s)) ? 0 : 1);
+        QTimer::singleShot(2000, &app, [window, file = parser.value(u"screenshot"_s)] {
+            QCoreApplication::exit(window->grab().save(file) ? 0 : 1);
         });
     }
     return app.exec();

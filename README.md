@@ -10,11 +10,13 @@ Kate use too: what is written here is the window around it, in C++20 on Qt 6 and
 
 ## Features
 
-- **Tabs in the title bar.** Drag them to sort them, close them with the middle button, and duplicate one from its
-  menu. A new tab opens in the folder of the current one.
-- **Panes.** Split a tab to the right or down, as many times as you want.
-- **Profiles, colours and settings of Konsole.** What you have set up there is used here. With the
-  [Merlon theme](https://github.com/merl-os/merlon-theme), its colours follow light and dark mode, also with the window open.
+- **Tabs in the title bar.** Drag them to sort them, rename them inline (double-click or menu), give them a colour,
+  close them with the middle button, and duplicate or move them to a new window. A new tab opens in the folder of the
+  current one.
+- **Panes.** Split a tab in any direction as many times as you want. Drag a tab onto another tab to split the screen, or
+  drag or detach any split pane into its own tab or a new window without interrupting what is running in it.
+- **Themes, profiles, colours and settings of Konsole.** Switch the colour scheme of any tab or pane directly from its
+  menu, or follow light and dark mode with the [Merlon theme](https://github.com/merl-os/merlon-theme).
 - **It asks before closing** a tab or the window if a program is still running, and says which one.
 
 The interface is in English and Spanish.
@@ -68,8 +70,8 @@ anything on the system. `scripts/flatpak.sh` builds the Flatpak, which needs the
 
 ## Differences from Windows
 
-- A tab cannot be dragged out to another window: the component of Konsole does not know how to move a terminal between
-  programs, and each window is one.
+- Tabs and split panes can be moved freely between windows opened from the same session (`Ctrl+Shift+N` or detached),
+  but not across separate processes started independently.
 - There is no command palette, and the keys cannot be changed yet.
 - The settings are the profiles of Konsole, in its own dialog.
 
